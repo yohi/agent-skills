@@ -58,9 +58,51 @@ class CoverageTests(unittest.TestCase):
 
     def test_commit_request_bound(self):
         args = self.args("commit", "--sha", HEAD)
-        self.assertEqual(codecov.evidence(args, {"totals": {}})["identity"], "REQUEST_BOUND")
-        with self.assertRaises(codecov.Failure):
-            codecov.evidence(args, {"commitid": BASE})
+        self.assertEqual(codecov.evidence(args, {"totals": {"coverage": 0}})["identity"], "REQUEST_BOUND")
+        self.assertEqual(codecov.evidence(args, {"commitid": HEAD, "totals": {"coverage": 82.5}})["identity"], "RESPONSE_MATCHED")
+        with self.assertRaises(codecov.Failure) as cm:
+            codecov.evidence(args, {"commitid": BASE, "totals": {"coverage": 0}})
+        self.assertEqual(cm.exception.code, "REVISION_MISMATCH")
+
+    def test_commit_and_file_missing_coverage(self):
+        for command in ("commit", "file"):
+            extra = ["--path", "src/example.py"] if command == "file" else []
+            args = self.args(command, "--sha", HEAD, *extra)
+            for data in (
+                {"commitid": HEAD}, {"totals": None}, {"totals": {}},
+                {"totals": {"coverage": None}}, {"totals": {"coverage": ""}},
+                {"totals": {"coverage": False}}, {"totals": {"coverage": -1}},
+                {"totals": {"coverage": 101}}, {"totals": {"lines": 10}},
+                {"totals": {"coverage": 0}, "state": "pending"},
+                {"line_coverage": []}, {"line_coverage": [[1, None]]},
+                {"line_coverage": [[1, False]]}, {"line_coverage": [[0, 0]]},
+                {"line_coverage": [[1, 3]]}, {"line_coverage": [0]},
+            ):
+                with self.subTest(command=command, data=data), self.assertRaises(codecov.Failure) as cm:
+                    codecov.evidence(args, data)
+                self.assertEqual(cm.exception.code, "UNAVAILABLE")
+
+    def test_file_coverage_values_and_revision(self):
+        args = self.args("file", "--sha", HEAD, "--path", "src/example.py")
+        for data in (
+            {"totals": {"coverage": 0}},
+            {"totals": {"coverage": 87.5}},
+            {"line_coverage": [[1, 0]]},
+            {"line_coverage": [[1, 1], [2, 2]], "totals": {"coverage": None}},
+        ):
+            with self.subTest(data=data):
+                self.assertEqual(codecov.evidence(args, data)["identity"], "REQUEST_BOUND")
+                self.assertEqual(codecov.evidence(args, dict(data, commit_sha=HEAD))["identity"], "RESPONSE_MATCHED")
+                with self.assertRaises(codecov.Failure) as cm:
+                    codecov.evidence(args, dict(data, commit_sha=BASE))
+                self.assertEqual(cm.exception.code, "REVISION_MISMATCH")
+
+    def test_unavailable_cli_result(self):
+        with patch.dict(os.environ, {codecov.TOKEN_ENV: TOKEN}), patch.object(
+            codecov, "fetch", return_value={"totals": {}}
+        ), contextlib.redirect_stdout(io.StringIO()) as stdout:
+            self.assertEqual(codecov.main(["commit", "--repo", "a/b", "--sha", HEAD]), 1)
+            self.assertEqual(json.loads(stdout.getvalue()), {"status": "ERROR", "code": "UNAVAILABLE"})
 
     def test_missing_token_no_network(self):
         with patch.dict(os.environ, {}, clear=True), patch.object(codecov, "fetch") as fetch:

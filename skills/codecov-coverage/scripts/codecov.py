@@ -139,6 +139,24 @@ def fetch(args, token):
     return data
 
 
+def has_coverage(data, command):
+    totals = data.get("totals")
+    coverage = totals.get("coverage") if isinstance(totals, dict) else None
+    # The v2 ReportTotals coverage field is a percentage, including zero.
+    if type(coverage) in (int, float) and 0 <= coverage <= 100:
+        return True
+    if command == "file":
+        # FileReport also carries [line number, status] pairs (0/1/2).
+        lines = data.get("line_coverage")
+        return isinstance(lines, list) and any(
+            isinstance(entry, list) and len(entry) == 2
+            and type(entry[0]) is int and entry[0] > 0
+            and type(entry[1]) is int and entry[1] in (0, 1, 2)
+            for entry in lines
+        )
+    return False
+
+
 def evidence(args, data):
     scope = {"repository": args.repo, "command": args.command}
     if args.command in ("pr", "compare"):
@@ -154,11 +172,12 @@ def evidence(args, data):
         scope["sha"] = args.sha
         if args.command == "file":
             scope["path"] = args.path
-        if "commitid" in data and data["commitid"] != args.sha:
+        revision_fields = ("commitid", "commit_sha") if args.command == "file" else ("commitid",)
+        if any(key in data and data[key] != args.sha for key in revision_fields):
             raise Failure("REVISION_MISMATCH")
-        if data.get("state") == "pending":
+        if data.get("state") == "pending" or not has_coverage(data, args.command):
             raise Failure("UNAVAILABLE")
-        identity = "RESPONSE_MATCHED" if data.get("commitid") == args.sha else "REQUEST_BOUND"
+        identity = "RESPONSE_MATCHED" if any(data.get(key) == args.sha for key in revision_fields) else "REQUEST_BOUND"
     else:
         identity = "UNPINNED_OVERVIEW"
     return {

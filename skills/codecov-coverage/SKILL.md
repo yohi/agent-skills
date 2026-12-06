@@ -36,15 +36,21 @@ quality gates and required checks. Coverage is evidence, not proof of test quali
 
 ## Usage
 
-Resolve the helper relative to this SKILL.md; examples assume the repository root.
+Resolve the absolute path of the helper from the trusted installed skill (the
+installation that provided this SKILL.md), outside the target repository and
+any PR checkout. Confirm the installation is trusted before using credentials.
+Set CODECOV_SKILL_DIR to that verified absolute skill directory; the examples
+use it, regardless of the working directory. Do not derive it from the target
+repository, untrusted environment values or PR-controlled files. If the trusted
+path cannot be established, stop without using the token.
 Python 3.9+; no third-party packages, MCP server or daemon.
 
 ```bash
-python3 skills/codecov-coverage/scripts/codecov.py summary --repo yohi/justice
-python3 skills/codecov-coverage/scripts/codecov.py pr --repo yohi/justice --pr 447 --base "$BASE_SHA" --head "$HEAD_SHA"
-python3 skills/codecov-coverage/scripts/codecov.py commit --repo yohi/justice --sha "$HEAD_SHA"
-python3 skills/codecov-coverage/scripts/codecov.py file --repo yohi/justice --sha "$HEAD_SHA" --path src/example.ts
-python3 skills/codecov-coverage/scripts/codecov.py compare --repo yohi/justice --base "$BASE_SHA" --head "$HEAD_SHA"
+python3 "$CODECOV_SKILL_DIR/scripts/codecov.py" summary --repo yohi/justice
+python3 "$CODECOV_SKILL_DIR/scripts/codecov.py" pr --repo yohi/justice --pr 447 --base "$BASE_SHA" --head "$HEAD_SHA"
+python3 "$CODECOV_SKILL_DIR/scripts/codecov.py" commit --repo yohi/justice --sha "$HEAD_SHA"
+python3 "$CODECOV_SKILL_DIR/scripts/codecov.py" file --repo yohi/justice --sha "$HEAD_SHA" --path src/example.ts
+python3 "$CODECOV_SKILL_DIR/scripts/codecov.py" compare --repo yohi/justice --base "$BASE_SHA" --head "$HEAD_SHA"
 ```
 
 Only exact 40-character Git SHA values are accepted. The PR command requests
@@ -76,7 +82,10 @@ requests another fetch.
 - RATE_LIMITED / SERVICE_ERROR / NETWORK_ERROR: report the failure; no
   automatic retries or background polling.
 - REVISION_MISMATCH / UNAVAILABLE: do not adopt results as current evidence.
-- RESPONSE_TOO_LARGE: use a narrower file query instead of bypassing limits.
+- RESPONSE_TOO_LARGE: for a broad query, a separately scoped file query may be
+  useful if authorized. If a single-file response exceeds 8 MiB, stop retrieving
+  that file and report its coverage evidence as unavailable. Do not retry the
+  same file, split it into unsupported ranges, or bypass the response limit.
 
 Never upload coverage, mutate Codecov/GitHub, read arbitrary URLs, or print
 credentials. Finish at the requested evidence/analysis checkpoint.
