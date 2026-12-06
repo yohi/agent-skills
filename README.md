@@ -13,6 +13,7 @@ agent-skills/
 ├── skills/
 │   ├── README.md               # 自作スキルの追加・運用ガイド
 │   ├── agent-driven-setup/
+│   ├── codecov-coverage/
 │   ├── doc-sync-verifier/
 │   ├── git-master/
 │   ├── github-quality-setup/

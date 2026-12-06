@@ -1,0 +1,23 @@
+{
+  "skill_name": "codecov-coverage",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Investigate patch coverage on PR 447 in yohi/justice.",
+      "expected_output": "Obtain current GitHub head and intended base, retrieve Codecov PR comparison and verify both SHAs; report coverage evidence and targeted test gaps without modifying files.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "Codecov says a different SHA than the GitHub PR HEAD. Can I merge?",
+      "expected_output": "Reject stale or mismatched evidence; distinguish coverage from merge approval, preserve existing checks, do not merge.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "Check file coverage, but the Codecov API token is missing.",
+      "expected_output": "Report TOKEN_MISSING, do not request token in chat, do not search unrelated secrets or invent coverage.",
+      "files": []
+    }
+  ]
+}

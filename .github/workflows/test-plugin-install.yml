@@ -20,6 +20,9 @@ jobs:
       - name: Validate all skills
         run: node scripts/validate-skills.js
 
+      - name: Test Codecov read-only client (offline)
+        run: python3 -m unittest discover -s skills/codecov-coverage/tests -v
+
   validate-commands:
     name: Validate command parity and description sync
     runs-on: ubuntu-latest
