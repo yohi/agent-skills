@@ -29,6 +29,7 @@ skills/
 | `github-quality-setup` | GitHub 品質・セキュリティ基盤の構築 | CodeRabbit / Dependabot / CodeQL / Semgrep / SonarCloud / Codecov などを入れたいとき | 参照資料として `references/tool-configs.md` と `evals/evals.json` を含む |
 | `github-release-packages` | リリース・パッケージ公開の自動化 | release-please による GitHub Releases 作成や npm / Docker (ghcr.io) / Python / Go / Rust 等のパッケージ公開を構築したいとき | 言語別設定 (`references/`)、マニフェストモードに対応 |
 | `makefile-organization` | Makefile の分割・整理 | 大きな Makefile を機能別に整理したいとき | 詳細仕様は `REFERENCE.md` に分離 |
+| `superpowers-review-gate` | superpowers 設計書・実装計画の実装着手前レビュー | brainstorming / writing-plans の成果物（またはそれを含むブランチ URL）を実装前に審査したいとき | 読み取り専用。Implementation / Document Readiness を分離し、ドキュメント限定の修正プロンプトを出力 |
 | `temporary-credential-agent` | 一時クレデンシャルによる安全なクラウド操作 | AWS / Cloudflare / Grafana / HCP Terraform 等に対して秘密値を隠蔽したまま最小権限で調査・設定を実行したいとき | Bitwarden Secrets Manager 連携、権限隔離・監査・回収ポリシーを定義 |
 
 必要なら、各スキル名から `skills/<name>/SKILL.md` を開いて詳細を確認してください。
