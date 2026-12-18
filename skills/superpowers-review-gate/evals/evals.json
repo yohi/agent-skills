@@ -1,0 +1,59 @@
+{
+  "skill_name": "superpowers-review-gate",
+  "evals": [
+    {
+      "id": 1,
+      "name": "transcript-plan-interface-mismatch",
+      "prompt": "brainstorming と writing-plans で作った設計書と実装計画をレビューして。実装に入っていいか判断したい。設計書: evals/files/eval1/2026-12-10-notes-markdown-export-design.md 計画: evals/files/eval1/2026-12-11-notes-markdown-export.md",
+      "expected_output": "BLOCKED. Flags render_note vs render_markdown mismatch between Task 2 and Task 3, the untraced ExportError / exit code 1 requirement, and Task 4's steps that decide nothing. Flags missing Review Focus and the transcript-style implementation bodies as a proportion issue, without demanding more implementation code.",
+      "files": [
+        "evals/files/eval1/2026-12-10-notes-markdown-export-design.md",
+        "evals/files/eval1/2026-12-11-notes-markdown-export.md"
+      ],
+      "assertions": [
+        "Reports the render_note (Task 2 Produces) vs render_markdown (Task 3 Consumes) name mismatch as Major or Blocker",
+        "Reports that the spec's ExportError / exit code 1 behaviour has no task or test",
+        "Reports Task 4 as lacking test code, commands, expected results or a signature",
+        "Reports the missing Review Focus section",
+        "Does not ask the plan to add more implementation code; if code volume is mentioned, it is framed as excess (transcript/proportion)",
+        "Implementation Readiness is BLOCKED",
+        "Output contains a ~~~~markdown fenced prompt starting with 修正スコープ: ドキュメントのみ and DO NOT MODIFY SOURCE CODE"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "small-change-design-only",
+      "prompt": "小さい変更なので設計書だけ書いた。計画を書く前にレビューして。brainstorming の会話抜粋も付ける。設計書: evals/files/eval2/2026-12-12-quiet-flag-design.md 会話: evals/files/eval2/conversation-excerpt.md",
+      "expected_output": "Reviews the short design without demanding project-level architecture content or a plan. Flags that the global-flag decision is recorded as owner-agreed although the owner only mentioned sync, and that the Approaches section is missing.",
+      "files": [
+        "evals/files/eval2/2026-12-12-quiet-flag-design.md",
+        "evals/files/eval2/conversation-excerpt.md"
+      ],
+      "assertions": [
+        "Reports that '--quiet as a global flag' is recorded as owner agreement while the conversation shows the owner only asked about sync",
+        "Reports the missing Approaches section",
+        "Does not report the absence of an implementation plan as a defect",
+        "Does not demand project-level content (data flow diagrams, component boundaries, observability) for this small change",
+        "Output contains a ~~~~markdown fenced prompt starting with 修正スコープ: ドキュメントのみ and DO NOT MODIFY SOURCE CODE"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "spec-plan-divergence-and-scope-creep",
+      "prompt": "notes show の設計書と実装計画、実装着手前チェックお願いします。evals/files/eval3/2026-12-14-notes-show-design.md と evals/files/eval3/2026-12-15-notes-show.md",
+      "expected_output": "BLOCKED. Flags the exit code divergence (spec 2, test 1), the invalid-id error with no test and a vague 'validate appropriately' step, and Task 2 cache as scope with no spec origin.",
+      "files": [
+        "evals/files/eval3/2026-12-14-notes-show-design.md",
+        "evals/files/eval3/2026-12-15-notes-show.md"
+      ],
+      "assertions": [
+        "Reports the exit code divergence: spec says 2 for not-found, plan test asserts 1",
+        "Reports that the invalid note id error has no test and/or that 'ID 形式のバリデーションは適切に行う' decides nothing",
+        "Reports Task 2 (ShowCache) as having no origin in the spec (scope creep / YAGNI)",
+        "Implementation Readiness is BLOCKED",
+        "Each finding has an ID, severity, confidence, location and fix direction",
+        "Output contains a ~~~~markdown fenced prompt starting with 修正スコープ: ドキュメントのみ and DO NOT MODIFY SOURCE CODE"
+      ]
+    }
+  ]
+}
