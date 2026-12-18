@@ -42,7 +42,9 @@ if ! gh api --paginate --slurp "repos/$owner/$repo/compare/$base...$head?per_pag
   exit 4
 fi
 
-# The compare API serves at most 3000 files in total, even when paginated.
+# The compare API lists changed files only on the first page, capped at 300
+# files for the whole comparison. A count of 300 or more may therefore be
+# truncated, so files_truncated is true from 300 on (safe side).
 jq --arg base "$base" --arg head "$head" --arg reason "$base_reason" '
   (map(.files // []) | add) as $all
   | .[0] | {
@@ -53,7 +55,7 @@ jq --arg base "$base" --arg head "$head" --arg reason "$base_reason" '
   ahead_by: .ahead_by,
   behind_by: .behind_by,
   total_commits: .total_commits,
-  files_truncated: (($all | length) >= 3000),
+  files_truncated: (($all | length) >= 300),
   files: [$all[] | {
     filename,
     status,

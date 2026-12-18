@@ -19,9 +19,11 @@ State which base was used and why.
 Use the bundled helper first. It resolves the base as above and prints JSON
 (`base_ref`, `head_ref`, `status`, `ahead_by`, `behind_by`, `total_commits`,
 `files_truncated`, `files[]` with `filename`, `status`, `previous_filename`,
-`additions`, `deletions`, `has_patch`). The helper follows pagination, so
-`files[]` is complete unless `files_truncated` is true (the compare API serves
-at most 3000 files):
+`additions`, `deletions`, `has_patch`). The compare API lists changed files
+only on the first page, up to 300 files for the whole comparison, and
+pagination does not return more. `files[]` is therefore complete unless
+`files_truncated` is true (set when 300 or more files are listed, since exactly
+300 cannot be told apart from truncation):
 
 ```bash
 bash "$SKILL_DIR/scripts/fetch-branch-diff.sh" <owner> <repo> <head-branch> [base]
