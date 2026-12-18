@@ -25,7 +25,9 @@ going back to the owner. Check against that, not against a fixed template.
 - [ ] **Constraints.**
 - [ ] **Approaches:** two or three ways considered, trade-offs of each, which
       one the owner picked, and why. A doc with only the chosen approach is a
-      finding.
+      finding, unless only one reasonable approach exists and the doc says why
+      the others do not fit; then it is not a finding, and leaving the choice
+      of method to the builder is acceptable.
 - [ ] **Decisions and who made them:** owner decisions recorded as the owner
       made them; the agent's own calls marked as proposals/calls, not as
       agreed. An agent call presented as owner agreement is a finding.

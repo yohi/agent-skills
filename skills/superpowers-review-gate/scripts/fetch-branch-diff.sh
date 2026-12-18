@@ -35,12 +35,17 @@ if [ -z "$base" ]; then
 fi
 echo "comparing $base...$head ($base_reason)" >&2
 
-if ! gh api "repos/$owner/$repo/compare/$base...$head" >"$tmp" 2>/dev/null; then
+# --paginate follows the Link header so files beyond the first page are kept;
+# --slurp wraps the pages into one array, merged by jq below.
+if ! gh api --paginate --slurp "repos/$owner/$repo/compare/$base...$head?per_page=100" >"$tmp" 2>/dev/null; then
   echo "error: compare API failed for $base...$head; try the fallback routes" >&2
   exit 4
 fi
 
-jq --arg base "$base" --arg head "$head" --arg reason "$base_reason" '{
+# The compare API serves at most 3000 files in total, even when paginated.
+jq --arg base "$base" --arg head "$head" --arg reason "$base_reason" '
+  (map(.files // []) | add) as $all
+  | .[0] | {
   base_ref: $base,
   head_ref: $head,
   base_reason: $reason,
@@ -48,8 +53,8 @@ jq --arg base "$base" --arg head "$head" --arg reason "$base_reason" '{
   ahead_by: .ahead_by,
   behind_by: .behind_by,
   total_commits: .total_commits,
-  files_truncated: ((.files | length) >= 300),
-  files: [.files[] | {
+  files_truncated: (($all | length) >= 3000),
+  files: [$all[] | {
     filename,
     status,
     previous_filename: (.previous_filename // null),

@@ -61,17 +61,21 @@ Each step lets the implementer write exactly one reasonable thing.
 - a task with no spec origin and no stated reason (scope creep)
 - a package, SDK major, constructor/factory, route, config key, error code or
   test seam left as a choice the implementer must make before writing code
-- **Proportion:** a plan several times longer than its spec, or mostly code
-  blocks, is a transcript. Report it with the sections to cut back to
-  signatures, test names and assertions. Minor if the steps remain
-  unambiguous; Major if the bulk hides missing decisions.
+- **Proportion:** a plan several times longer than its spec, or mostly
+  implementation-body code blocks, is a transcript. Required test code and
+  run commands (the Test, Run-to-fail and Run-to-pass steps) do not count
+  toward this judgement; only implementation bodies do. Report it with the
+  sections to cut back to signatures, test names and assertions. Minor if the
+  steps remain unambiguous; Major if the bulk hides missing decisions.
 
 ## Traceability (when both documents exist)
 
 Check in both directions:
 
 - every spec requirement → a task and a test
-- every task → a spec requirement or Global Constraint
+- every task → a spec requirement or Global Constraint; a task with neither
+  is a gap only if it also states no reason for being added (same bar as
+  "Plan failures")
 - terminology, types/interfaces, error handling, test strategy and
   non-functional requirements are identical in both documents
 
